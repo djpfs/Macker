@@ -14,14 +14,19 @@ struct ActivityMonitorView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 22) {
+                PageChrome(
+                    title: "Activity",
+                    subtitle: "Live CPU, memory, and network across running containers."
+                )
+                .padding(.horizontal, -MackerTheme.pagePadding)
+                .padding(.top, -MackerTheme.pagePadding)
                 summaryCards
-                Divider()
                 perContainerTable
             }
-            .padding(20)
+            .padding(MackerTheme.pagePadding)
         }
-        .navigationTitle("Activity Monitor")
+        .pageCanvas()
     }
 
     private var runningContainers: [ContainerSnapshot] {
@@ -29,43 +34,42 @@ struct ActivityMonitorView: View {
     }
 
     private var summaryCards: some View {
-        // Use a wrapping grid so the cards never get cut off when the detail
-        // pane is narrow.
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 14)], spacing: 14) {
             metricCard(
                 title: "CPU",
                 value: String(format: "%.1f%%", state.totalCPUPercent),
                 systemImage: "cpu",
-                color: .blue
+                color: MackerTheme.accent
             )
             metricCard(
                 title: "Memory",
                 value: "\(formatBytes(state.totalMemoryBytes)) / \(formatBytes(state.totalMemoryLimitBytes))",
                 systemImage: "memorychip",
-                color: .orange
+                color: Color(red: 0.82, green: 0.48, blue: 0.18)
             )
             metricCard(
                 title: "Containers",
                 value: "\(state.runningCount) running",
                 systemImage: "shippingbox",
-                color: .green
+                color: Color(red: 0.22, green: 0.62, blue: 0.42)
             )
             metricCard(
                 title: "Network",
                 value: "\(formatBytes(totalNetworkRx)) ↓ / \(formatBytes(totalNetworkTx)) ↑",
                 systemImage: "network",
-                color: .purple
+                color: Color(red: 0.45, green: 0.38, blue: 0.78)
             )
         }
     }
 
     private func metricCard(title: String, value: String, systemImage: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: systemImage)
-                    .foregroundStyle(color)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                IconBadge(systemImage: systemImage, color: color, size: 30)
+                Spacer()
                 Text(title)
-                    .font(.headline)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
             Text(value)
                 .font(.title3.weight(.semibold))
@@ -74,8 +78,7 @@ struct ActivityMonitorView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .surfaceBackground()
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .mackerCard()
     }
 
     private var totalNetworkRx: UInt64 {
@@ -87,14 +90,17 @@ struct ActivityMonitorView: View {
     }
 
     private var perContainerTable: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Containers")
                 .font(.headline)
 
             if runningContainers.isEmpty {
-                Text("No running containers")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                EmptyStateView(
+                    systemImage: "waveform.path.ecg",
+                    title: "No running containers",
+                    message: "Start a container to see live CPU, memory, and I/O."
+                )
+                .frame(height: 220)
             } else {
                 Table(runningContainers) {
                     TableColumn("Name") { container in
@@ -125,6 +131,8 @@ struct ActivityMonitorView: View {
                 .frame(minHeight: 200)
             }
         }
+        .padding(MackerTheme.cardPadding)
+        .mackerCard()
     }
 
     private func cpuPercent(_ container: ContainerSnapshot) -> Double {

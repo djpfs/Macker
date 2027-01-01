@@ -12,14 +12,10 @@ struct NetworkListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("\(state.networks.count) networks")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Spacer()
+            PageChrome(title: "Networks", subtitle: "\(state.networks.count) available") {
+                MackerSearchField(placeholder: "Search networks", text: $searchText)
+                    .frame(width: 220)
             }
-            .padding(12)
-            Divider()
             if filtered.isEmpty {
                 EmptyStateView(
                     systemImage: "network",
@@ -58,8 +54,7 @@ struct NetworkListView: View {
                 }
             }
         }
-        .navigationTitle("Networks")
-        .searchable(text: $searchText, prompt: "Search networks")
+        .pageCanvas()
     }
 
     private var filtered: [NetworkResource] {

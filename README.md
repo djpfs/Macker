@@ -48,7 +48,7 @@
 > [`apple/container`](https://github.com/apple/container) runtime — no Docker
 > daemon, no license, no Electron, no gRPC stack.
 >
-> - <img src="https://img.shields.io/badge/-desktop-1E90FF?style=flat-square&logoColor=white" alt="" /> **Native SwiftUI GUI** — Dashboard, Containers, Images, Builds, Volumes, Networks, Compose, Activity Monitor, Settings.
+> - <img src="https://img.shields.io/badge/-desktop-1E90FF?style=flat-square&logoColor=white" alt="" /> **Native SwiftUI GUI** — Dashboard, Containers, Images, Builds, Volumes, Networks, Compose, and Activity Monitor.
 > - <img src="https://img.shields.io/badge/-terminal-000000?style=flat-square&logo=gnubash&logoColor=white" alt="" /> **Drop-in CLI** — symlink the binary as `docker` and `docker-compose`.
 > - <img src="https://img.shields.io/badge/-package-FF6B35?style=flat-square&logoColor=white" alt="" /> **Custom Compose engine** — `${VAR}` interpolation, `depends_on` with `service_healthy`, service-name DNS, config-hash recreation.
 > - <img src="https://img.shields.io/badge/-sync-28A745?style=flat-square&logoColor=white" alt="" /> **Hot reload** — synthetic inotify bridge over virtiofs so Vite/webpack/nodemon rebuild on host edits.
@@ -124,7 +124,7 @@
 </details>
 
 <details>
-<summary><b><img src="https://img.shields.io/badge/-menu-6C757D?style=flat-square&logoColor=white" alt="" /> Compose · Activity Monitor · Settings · Menu bar</b></summary>
+<summary><b><img src="https://img.shields.io/badge/-menu-6C757D?style=flat-square&logoColor=white" alt="" /> Compose · Activity Monitor · Menu bar</b></summary>
 <br />
 
 <div align="center">
@@ -137,27 +137,6 @@
 <div align="center">
 <img src="docs/img/screenshot-09.png" alt="Activity Monitor" width="900" />
 <br /><sub><b>Activity Monitor</b> — aggregate CPU/Memory/Containers/Network cards plus per-container usage.</sub>
-</div>
-
-<br />
-
-<div align="center">
-<img src="docs/img/screenshot-11.png" alt="Settings General" width="900" />
-<br /><sub><b>Settings · General</b> — polling, launch at login, menu bar toggle, version, and install actions.</sub>
-</div>
-
-<br />
-
-<div align="center">
-<img src="docs/img/screenshot-12.png" alt="Settings Storage" width="900" />
-<br /><sub><b>Settings · Storage</b> — disk usage breakdown and cleanup actions.</sub>
-</div>
-
-<br />
-
-<div align="center">
-<img src="docs/img/screenshot-13.png" alt="Settings Menu bar" width="900" />
-<br /><sub><b>Settings · Menu bar</b> — visibility toggle, container list size, and metric customization.</sub>
 </div>
 
 <br />
@@ -183,7 +162,7 @@
 </thead>
 <tbody>
 <tr>
-<td>SwiftUI app — Dashboard, Containers, Images, Builds, Volumes, Networks, Compose, Activity Monitor, Settings.</td>
+<td>SwiftUI app — Dashboard, Containers, Images, Builds, Volumes, Networks, Compose, and Activity Monitor.</td>
 <td>One binary, two modes. Symlink it as <code>docker</code> and <code>docker-compose</code> for drop-in compatibility.</td>
 <td>YAML parser, <code>${VAR}</code> interpolation, <code>.env</code> support, topological <code>depends_on</code> with <code>service_healthy</code> gating.</td>
 </tr>
@@ -234,7 +213,7 @@ The single `macker` binary dispatches on its arguments:
 | **CPU** | Apple Silicon (arm64) |
 | **Runtime** | [`apple/container`](https://github.com/apple/container) installed and running (`container-apiserver`) |
 | **XPC protocol** | pinned to **1.6.0** in `Package.swift` — client and runtime ship in lockstep |
-| **Runtime upgrade** | Settings → Runtime shows the installed, recommended and latest `container` versions. The upgrade installs the recommended release after checking its SHA-256 |
+| **Runtime upgrade** | The Dashboard shows the installed, recommended and latest `container` versions. The upgrade installs the recommended release after checking its SHA-256 |
 
 ---
 
@@ -269,7 +248,7 @@ ln -s /usr/local/bin/macker /usr/local/bin/docker
 ln -s /usr/local/bin/macker /usr/local/bin/docker-compose
 ```
 
-> <img src="https://img.shields.io/badge/-idea-FFC107?style=flat-square&logoColor=white" alt="" /> The GUI also has a **Settings → Install CLI** button that does the same
+> <img src="https://img.shields.io/badge/-idea-FFC107?style=flat-square&logoColor=white" alt="" /> The GUI also has a **Runtime → Install CLI** command that does the same
 > thing (with an administrator password prompt).
 
 ### Option C — Install the app bundle
@@ -281,7 +260,7 @@ ln -s /usr/local/bin/macker /usr/local/bin/docker-compose
 open dist/Macker-1.0.0.pkg
 ```
 
-Or, from the GUI, use **Settings → Install app in /Applications** to copy the
+Or, from the GUI, use **Runtime → Install app in Applications** to copy the
 app bundle into `/Applications`.
 
 ### Option D — Build from source
@@ -307,7 +286,7 @@ macker
 
 The GUI provides:
 
-- <img src="https://img.shields.io/badge/-list-17A2B8?style=flat-square&logoColor=white" alt="" /> **Sidebar** — Overview, Resources (with item counts), and System sections.
+- <img src="https://img.shields.io/badge/-list-17A2B8?style=flat-square&logoColor=white" alt="" /> **Navigation rail** — Dashboard, Containers, Images, Volumes, Networks, Compose, Builds, and Activity, with item counts and appearance switching.
 - <img src="https://img.shields.io/badge/-stack-17A2B8?style=flat-square&logoColor=white" alt="" /> **Dashboard** — resource cards, daemon status, and CPU/memory/I/O charts with configurable time intervals.
 - <img src="https://img.shields.io/badge/-container-2496ED?style=flat-square&logo=docker&logoColor=white" alt="" /> **Containers** — list with search, All / Running / Stopped filter, sort, published-port badges, and memory use for running containers. The detail pane has Info / Stats / Logs / Terminal / Files / Settings tabs.
 - <img src="https://img.shields.io/badge/-file-6C757D?style=flat-square&logoColor=white" alt="" /> **Images** — list, pull, and delete (with confirmation).
@@ -315,7 +294,7 @@ The GUI provides:
 - <img src="https://img.shields.io/badge/-storage-6F42C1?style=flat-square&logoColor=white" alt="" /> **Volumes / Networks** — create, inspect, and delete.
 - <img src="https://img.shields.io/badge/-compose-FF6B35?style=flat-square&logoColor=white" alt="" /> **Compose** — load compose files (including drag & drop), up/down, logs, and per-project actions.
 - <img src="https://img.shields.io/badge/-monitor-8E44AD?style=flat-square&logoColor=white" alt="" /> **Activity Monitor** — per-container resource usage.
-- <img src="https://img.shields.io/badge/-settings-6C757D?style=flat-square&logoColor=white" alt="" /> **Settings** — appearance (System / Light / Dark), the container runtime section (installed, recommended and latest versions, with a one-click upgrade to the tested release), menu bar customization, storage cleanup, install CLI/app, launch at login, and more.
+- <img src="https://img.shields.io/badge/-settings-6C757D?style=flat-square&logoColor=white" alt="" /> **Runtime menu** — refresh interval, install CLI/app, menu bar visibility, and launch at login. Appearance stays on the navigation rail. Runtime install and storage cleanup live on the Dashboard.
 
 ### <img src="https://img.shields.io/badge/-terminal-000000?style=flat-square&logo=gnubash&logoColor=white" alt="" /> CLI
 
@@ -439,8 +418,8 @@ per-check `timeout`.
 <!-- Octicon "shield-lock" — Security -->
 <img src="https://img.shields.io/badge/-security-DC3545?style=flat-square&logoColor=white" alt="" /> **Security**
 
-- **Privilege escalation**: the Settings "Install CLI" and "Install app in
-  /Applications" actions run `osascript` with administrator privileges. These
+- **Privilege escalation**: the Runtime menu "Install CLI" and "Install app in
+  Applications" actions run `osascript` with administrator privileges. These
   are **user-initiated** and only copy the app's own binary into standard
   locations. See [SECURITY.md](docs/SECURITY.md).
 - **No secrets**: the project contains no hardcoded credentials, API keys, or

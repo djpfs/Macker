@@ -25,8 +25,9 @@ struct BuildsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-            Divider()
+            PageChrome(title: "Builds", subtitle: "\(state.buildHistory.count) recorded") {
+                headerActions
+            }
             if state.buildHistory.isEmpty {
                 EmptyStateView(
                     systemImage: "hammer",
@@ -41,7 +42,7 @@ struct BuildsView: View {
                 }
             }
         }
-        .navigationTitle("Builds")
+        .pageCanvas()
         .sheet(isPresented: $showBuildSheet) {
             buildSheet
         }
@@ -62,12 +63,8 @@ struct BuildsView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Text("\(state.buildHistory.count) build\(state.buildHistory.count == 1 ? "" : "s")")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            Spacer()
+    private var headerActions: some View {
+        HStack(spacing: 8) {
             Button {
                 showBuildSheet = true
             } label: {
@@ -87,7 +84,6 @@ struct BuildsView: View {
                 .buttonStyle(.borderless)
             }
         }
-        .padding(12)
     }
 
     private func buildRow(_ build: BuildRecord) -> some View {

@@ -57,7 +57,7 @@ public struct PlatformResolver: Sendable {
             return ContainerInstallation(containerPath: fromPath, source: .path)
         }
         throw BackendError.runtimeUnavailable(
-            "apple/container runtime not found. Install it with `brew install apple/container/container` or point the app at the binary in Settings."
+            "apple/container runtime not found. Install it from the Dashboard, or with `brew install apple/container/container`."
         )
     }
 

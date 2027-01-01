@@ -1,8 +1,8 @@
 //===----------------------------------------------------------------------===//
 // MenuBarConfig — user-configurable metrics shown in the menu bar extra.
 //
-// Stored in UserDefaults as JSON (via RawRepresentable) so both the Settings
-// view and the MenuBarView observe the same value through @AppStorage.
+// Stored in UserDefaults as JSON (via RawRepresentable) so the menu bar extra
+// and its customize sheet observe the same value through @AppStorage.
 //
 // The active items are kept as an ORDERED array (`activeItems`) so the user can
 // both choose which metrics appear and control their display order. The old

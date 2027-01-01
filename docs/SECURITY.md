@@ -20,8 +20,8 @@ possible.
 
 ## Security notes
 
-- **Privilege escalation**: the Settings "Install CLI" and "Install app in
-  /Applications" actions run `osascript` with administrator privileges. These
+- **Privilege escalation**: the Runtime menu "Install CLI" and "Install app in
+  Applications" actions run `osascript` with administrator privileges. These
   are **user-initiated** and only copy the app's own binary into standard
   locations. The binary path comes from `Bundle.main` (not user input).
 - **No secrets**: the project contains no hardcoded credentials, API keys, or
