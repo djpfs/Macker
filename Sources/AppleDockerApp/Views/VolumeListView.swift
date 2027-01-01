@@ -13,14 +13,10 @@ struct VolumeListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("\(state.volumes.count) volumes")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Spacer()
+            PageChrome(title: "Volumes", subtitle: "\(state.volumes.count) named volumes") {
+                MackerSearchField(placeholder: "Search volumes", text: $searchText)
+                    .frame(width: 220)
             }
-            .listToolbarChrome()
-            Divider()
             if filtered.isEmpty {
                 EmptyStateView(
                     systemImage: "externaldrive",
@@ -74,8 +70,6 @@ struct VolumeListView: View {
             }
         }
         .pageCanvas()
-        .navigationTitle("Volumes")
-        .searchable(text: $searchText, prompt: "Search volumes")
         .sheet(item: $browsingVolume) { volume in
             VolumeFilesView(volume: volume)
                 .frame(minWidth: 500, minHeight: 400)

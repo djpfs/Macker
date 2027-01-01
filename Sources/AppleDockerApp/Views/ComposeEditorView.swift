@@ -197,12 +197,12 @@ struct ComposeEditorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            toolbar
-            Divider()
+            PageChrome(title: "Editor", subtitle: "Compose file and Dockerfile") {
+                toolbarActions
+            }
             editorArea
         }
         .pageCanvas()
-        .navigationTitle("Editor")
         .sheet(isPresented: $showTemplatePicker) {
             TemplatePicker(composeText: $composeText, dockerfileText: $dockerfileText)
         }
@@ -210,7 +210,7 @@ struct ComposeEditorView: View {
 
     // MARK: Toolbar
 
-    private var toolbar: some View {
+    private var toolbarActions: some View {
         HStack(spacing: 8) {
             Picker("File", selection: $selectedKind) {
                 ForEach(FileKind.allCases) { kind in
@@ -218,9 +218,7 @@ struct ComposeEditorView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .frame(maxWidth: 280)
-
-            Spacer()
+            .frame(maxWidth: 220)
 
             if let msg = saveMessage {
                 Text(msg)
@@ -253,7 +251,6 @@ struct ComposeEditorView: View {
             .buttonStyle(.borderedProminent)
             .help("Save the current file")
         }
-        .listToolbarChrome()
     }
 
     // MARK: Editor area

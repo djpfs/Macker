@@ -24,8 +24,9 @@ struct ComposeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            toolbar
-            Divider()
+            PageChrome(title: "Compose", subtitle: state.composeFilePath ?? "Open a compose file to manage services.") {
+                toolbarActions
+            }
             if let project = state.composeProject {
                 projectContent(project)
             } else {
@@ -49,7 +50,6 @@ struct ComposeView: View {
             }
         }
         .pageCanvas()
-        .navigationTitle("Compose")
         .dropDestination(for: URL.self) { urls, _ in
             handleDrop(urls)
         }
@@ -69,20 +69,8 @@ struct ComposeView: View {
         }
     }
 
-    private var toolbar: some View {
+    private var toolbarActions: some View {
         HStack(spacing: 8) {
-            if let filePath = state.composeFilePath {
-                Text(filePath)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            } else {
-                Text("No file selected")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
             if isBusy {
                 ProgressView()
                     .controlSize(.small)
@@ -93,9 +81,8 @@ struct ComposeView: View {
             } label: {
                 Label("Open…", systemImage: "folder")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
         }
-        .listToolbarChrome()
     }
 
     /// A menu of recently used compose files for quick reopening.

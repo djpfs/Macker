@@ -18,8 +18,22 @@ enum MackerTheme {
 
     static func canvas(_ scheme: ColorScheme) -> Color {
         scheme == .dark
-            ? Color(red: 0.09, green: 0.10, blue: 0.11)
-            : Color(red: 0.945, green: 0.950, blue: 0.958)
+            ? Color(red: 0.07, green: 0.08, blue: 0.09)
+            : Color(red: 0.93, green: 0.94, blue: 0.95)
+    }
+
+    static func rail(_ scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.10, green: 0.12, blue: 0.13)
+            : Color(red: 0.16, green: 0.22, blue: 0.24)
+    }
+
+    static func railText(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.white.opacity(0.92) : Color.white.opacity(0.94)
+    }
+
+    static func railMuted(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.white.opacity(0.55) : Color.white.opacity(0.62)
     }
 
     static func surface(_ scheme: ColorScheme) -> Color {
@@ -126,6 +140,67 @@ struct RuntimeStatusPill: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background((isRunning ? Color.green : Color.orange).opacity(0.12), in: Capsule())
+    }
+}
+
+/// Compact search field used in page headers.
+struct MackerSearchField: View {
+    let placeholder: String
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField(placeholder, text: $text)
+                .textFieldStyle(.plain)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: MackerTheme.radiusControl, style: .continuous))
+    }
+}
+
+/// Standard page heading with optional trailing actions.
+struct PageChrome<Actions: View>: View {
+    let title: String
+    var subtitle: String? = nil
+    @ViewBuilder var actions: () -> Actions
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 28, weight: .semibold, design: .rounded))
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            actions()
+        }
+        .padding(.horizontal, MackerTheme.pagePadding)
+        .padding(.top, 22)
+        .padding(.bottom, 14)
+    }
+}
+
+extension PageChrome where Actions == EmptyView {
+    init(title: String, subtitle: String? = nil) {
+        self.title = title
+        self.subtitle = subtitle
+        self.actions = { EmptyView() }
     }
 }
 

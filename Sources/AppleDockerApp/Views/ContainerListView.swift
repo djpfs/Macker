@@ -40,71 +40,44 @@ struct ContainerListView: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-                .frame(width: sidebarWidth)
-            resizer
-            detail
+        VStack(spacing: 0) {
+            PageChrome(title: "Containers", subtitle: "\(state.runningCount) running of \(state.containers.count)") {
+                HStack(spacing: 10) {
+                    MackerSearchField(placeholder: "Search containers", text: $searchText)
+                        .frame(width: 220)
+                    Picker("Filter", selection: $filter) {
+                        ForEach(ContainerFilter.allCases) { f in
+                            Text(f.rawValue).tag(f)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 220)
+                    sortControl
+                }
+            }
+            if state.containers.isEmpty {
+                EmptyStateView(
+                    systemImage: "shippingbox",
+                    title: "No containers",
+                    message: "Run a container with docker run, or start a project from Compose."
+                )
+            } else if filtered.isEmpty {
+                EmptyStateView(
+                    systemImage: "line.3.horizontal.decrease",
+                    title: "No matching containers",
+                    message: "Try a different search or filter."
+                )
+            } else {
+                HStack(spacing: 0) {
+                    list
+                        .frame(width: sidebarWidth)
+                    resizer
+                    detail
+                }
+            }
         }
         .pageCanvas()
-        .navigationTitle("Containers")
-    }
-
-    // MARK: - Sidebar
-
-    private var sidebar: some View {
-        VStack(spacing: 0) {
-            searchRow
-            filterControl
-            Divider()
-            list
-        }
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("Search containers", text: $searchText)
-                .textFieldStyle(.plain)
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: MackerTheme.radiusControl, style: .continuous))
-    }
-
-    /// Search and sort on one row, so the sort menu never competes with the
-    /// filter for width.
-    private var searchRow: some View {
-        HStack(spacing: 6) {
-            searchField
-            sortControl
-        }
-        .padding(.horizontal, 10)
-        .padding(.top, 10)
-    }
-
-    /// Full-width segmented filter. Uses the native control so its states and
-    /// spacing follow macOS and fit the sidebar at its minimum width.
-    private var filterControl: some View {
-        Picker("Filter", selection: $filter) {
-            ForEach(ContainerFilter.allCases) { f in
-                Text(f.rawValue).tag(f)
-            }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
     }
 
     /// Icon-only menu next to the search field. The current sort is the

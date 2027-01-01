@@ -15,16 +15,18 @@ struct ActivityMonitorView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("Live CPU, memory, and network across running containers.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                PageChrome(
+                    title: "Activity",
+                    subtitle: "Live CPU, memory, and network across running containers."
+                )
+                .padding(.horizontal, -MackerTheme.pagePadding)
+                .padding(.top, -MackerTheme.pagePadding)
                 summaryCards
                 perContainerTable
             }
             .padding(MackerTheme.pagePadding)
         }
         .pageCanvas()
-        .navigationTitle("Activity Monitor")
     }
 
     private var runningContainers: [ContainerSnapshot] {

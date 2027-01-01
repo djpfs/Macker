@@ -15,8 +15,18 @@ struct ImageListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            toolbar
-            Divider()
+            PageChrome(title: "Images", subtitle: "\(state.images.count) stored locally") {
+                HStack(spacing: 8) {
+                    MackerSearchField(placeholder: "Search images", text: $searchText)
+                        .frame(width: 220)
+                    Button {
+                        showPullSheet = true
+                    } label: {
+                        Label("Pull", systemImage: "arrow.down.circle")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
             if filtered.isEmpty {
                 EmptyStateView(
                     systemImage: "photo.on.rectangle",
@@ -63,8 +73,6 @@ struct ImageListView: View {
             }
         }
         .pageCanvas()
-        .navigationTitle("Images")
-        .searchable(text: $searchText, prompt: "Search images")
         .sheet(isPresented: $showPullSheet) {
             pullSheet
         }
@@ -94,22 +102,6 @@ struct ImageListView: View {
             $0.name.localizedCaseInsensitiveContains(searchText)
                 || $0.id.localizedCaseInsensitiveContains(searchText)
         }
-    }
-
-    private var toolbar: some View {
-        HStack {
-            Text("\(state.images.count) images")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Button {
-                showPullSheet = true
-            } label: {
-                Label("Pull", systemImage: "arrow.down.circle")
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .listToolbarChrome()
     }
 
     private var pullSheet: some View {

@@ -14,7 +14,7 @@
 import SwiftUI
 import AppKit
 
-/// Appearance choice in Settings. `system` follows macOS, the other two force a scheme.
+/// Appearance choice. `system` follows macOS, the other two force a scheme.
 enum AppTheme: String, CaseIterable, Identifiable {
     case system
     case light

@@ -8,13 +8,14 @@ import AppKit
 import ContainerBackend
 
 /// The menu bar extra. Which metrics and controls appear is driven by the
-/// `MenuBarConfig` edited in Settings (persisted via @AppStorage).
+/// `MenuBarConfig` edited from the menu bar extra (persisted via @AppStorage).
 struct MenuBarView: View {
     @Environment(AppState.self) private var state
     @Environment(\.openWindow) private var openWindow
     @AppStorage("menuBarConfig") private var config = MenuBarConfig()
 
     @State private var logsRequest: LogsRequest?
+    @State private var showCustomize = false
 
     /// Identifiable wrapper so `.sheet(item:)` can present a container's logs.
     private struct LogsRequest: Identifiable {
@@ -40,6 +41,9 @@ struct MenuBarView: View {
         .frame(width: 320)
         .sheet(item: $logsRequest) { request in
             LogsSheet(containerID: request.id)
+        }
+        .sheet(isPresented: $showCustomize) {
+            MenuBarCustomizeView()
         }
     }
 
@@ -306,6 +310,10 @@ struct MenuBarView: View {
             .help("Deletes the buildkit builder, freeing the build cache (can be tens of GB). Recreated on the next build.")
 
             Divider()
+
+            Button("Customize menu bar") {
+                showCustomize = true
+            }
 
             Button("Reset menu bar layout") {
                 config = MenuBarConfig()

@@ -271,7 +271,9 @@ final class AppState {
         pollTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 await self?.refresh()
-                try? await Task.sleep(for: .seconds(4))
+                let stored = UserDefaults.standard.double(forKey: "pollInterval")
+                let interval = stored > 0 ? stored : 4
+                try? await Task.sleep(for: .seconds(interval))
             }
         }
     }
@@ -630,7 +632,7 @@ final class AppState {
     /// Stops the daemon first (the package replaces its binaries) and starts it
     /// again afterwards, even when the install fails.
     func upgradeRuntime() async {
-        let opID = beginOperation("upgradeRuntime", section: .settings)
+        let opID = beginOperation("upgradeRuntime", section: .dashboard)
         defer { endOperation(opID) }
         guard !isUpgradingRuntime else { return }
         isUpgradingRuntime = true
@@ -726,7 +728,7 @@ final class AppState {
     /// with administrator privileges so the user is prompted for their
     /// password (the same way `make install` needs `sudo`).
     func installCLI() async {
-        let opID = beginOperation("installCLI", section: .settings)
+        let opID = beginOperation("installCLI", section: .dashboard)
         defer { endOperation(opID) }
         guard !isInstalling else { return }
         isInstalling = true
@@ -765,7 +767,7 @@ final class AppState {
     /// bundle around the current executable and copies it into /Applications.
     /// Uses `osascript` with administrator privileges for the password prompt.
     func installApp() async {
-        let opID = beginOperation("installApp", section: .settings)
+        let opID = beginOperation("installApp", section: .dashboard)
         defer { endOperation(opID) }
         guard !isInstallingApp else { return }
         isInstallingApp = true
