@@ -52,7 +52,7 @@ public struct AppleDockerApp: App {
             RootView()
                 .environment(state)
                 .appThemed()
-                .frame(minWidth: 1000, minHeight: 640)
+                .frame(minWidth: 1080, minHeight: 720)
                 .task { state.startPolling() }
                 .onDisappear { state.stopPolling() }
         }
@@ -133,44 +133,68 @@ private struct RootView: View {
             .listStyle(.sidebar)
             .navigationTitle("Macker")
             .navigationSplitViewColumnWidth(min: 240, ideal: 260, max: 360)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                sidebarBrand
+            }
             .safeAreaInset(edge: .bottom) {
                 daemonStatus
             }
         } detail: {
-            switch selection {
-            case .dashboard:
-                DashboardView()
-            case .containers:
-                ContainerListView()
-            case .images:
-                ImageListView()
-            case .builds:
-                BuildsView()
-            case .volumes:
-                VolumeListView()
-            case .networks:
-                NetworkListView()
-            case .compose:
-                ComposeView()
-            case .editor:
-                ComposeEditorView()
-            case .activity:
-                ActivityMonitorView()
-            case .settings:
-                SettingsView()
-            case nil:
-                EmptyStateView(
-                    systemImage: "shippingbox",
-                    title: "Macker",
-                    message: "Select a section from the sidebar."
-                )
+            Group {
+                switch selection {
+                case .dashboard:
+                    DashboardView()
+                case .containers:
+                    ContainerListView()
+                case .images:
+                    ImageListView()
+                case .builds:
+                    BuildsView()
+                case .volumes:
+                    VolumeListView()
+                case .networks:
+                    NetworkListView()
+                case .compose:
+                    ComposeView()
+                case .editor:
+                    ComposeEditorView()
+                case .activity:
+                    ActivityMonitorView()
+                case .settings:
+                    SettingsView()
+                case nil:
+                    EmptyStateView(
+                        systemImage: "shippingbox",
+                        title: "Macker",
+                        message: "Select a section from the sidebar."
+                    )
+                }
             }
+            .pageCanvas()
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 operationsIndicator
             }
         }
+    }
+
+    /// Brand mark at the top of the sidebar.
+    private var sidebarBrand: some View {
+        HStack(spacing: 10) {
+            IconBadge(systemImage: "shippingbox.fill", size: 30)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Macker")
+                    .font(.headline)
+                Text("Native containers")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
     }
 
     /// A sidebar row with a green dot when the section has running operations.
@@ -228,16 +252,12 @@ private struct RootView: View {
     }
 
     private var daemonStatus: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(state.isDaemonRunning ? Color.green : Color.red)
-                .frame(width: 8, height: 8)
-            Text(state.isDaemonRunning ? "Runtime running" : "Runtime unreachable")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        HStack {
+            RuntimeStatusPill(isRunning: state.isDaemonRunning)
             Spacer()
         }
-        .padding(10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .background(.bar)
     }
 }

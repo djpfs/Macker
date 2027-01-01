@@ -46,6 +46,8 @@ struct ContainerListView: View {
             resizer
             detail
         }
+        .pageCanvas()
+        .navigationTitle("Containers")
     }
 
     // MARK: - Sidebar
@@ -75,8 +77,9 @@ struct ContainerListView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(6)
-        .surfaceBackground(cornerRadius: 6)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: MackerTheme.radiusControl, style: .continuous))
     }
 
     /// Search and sort on one row, so the sort menu never competes with the

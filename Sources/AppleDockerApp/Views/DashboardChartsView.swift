@@ -66,22 +66,43 @@ struct DashboardChartsView: View {
                 .frame(width: 240)
             }
 
-            if state.statsHistory.isEmpty {
-                Text("Collecting statistics...")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 40)
-            } else {
-                MetricChart(title: "CPU", unit: "%", series: cpuSeries)
-                MetricChart(title: "Memory", unit: "bytes", series: memorySeries)
-                MetricChart(title: "Block I/O", unit: "bytes/s", series: ioSeries)
-            }
+            MetricChart(
+                title: "CPU",
+                unit: "%",
+                series: cpuSeries,
+                emptyMessage: emptyChartMessage
+            )
+            MetricChart(
+                title: "Memory",
+                unit: "bytes",
+                series: memorySeries,
+                emptyMessage: emptyChartMessage
+            )
+            MetricChart(
+                title: "Block I/O",
+                unit: "bytes/s",
+                series: ioSeries,
+                emptyMessage: emptyChartMessage
+            )
         }
     }
 
     private var runningContainers: [ContainerSnapshot] {
         state.containers.filter { $0.status == .running }
+    }
+
+    private var chartsUnavailable: Bool {
+        !state.isDaemonRunning || windowedSamples.count < 2
+    }
+
+    private var emptyChartMessage: String {
+        if !state.isDaemonRunning {
+            return "Runtime unreachable"
+        }
+        if state.statsHistory.isEmpty {
+            return "Collecting statistics..."
+        }
+        return "No samples in this window"
     }
 
     /// Whether the filter targets a single container or all running ones.
@@ -90,17 +111,17 @@ struct DashboardChartsView: View {
     // MARK: - Series computation
 
     private var cpuSeries: [Series] {
-        [Series(name: "CPU", color: .blue, values: cpuPercentSeries)]
+        [Series(name: "CPU", color: MackerTheme.accent, values: chartsUnavailable ? [] : cpuPercentSeries)]
     }
 
     private var memorySeries: [Series] {
-        [Series(name: "Memory", color: .orange, values: memoryBytesSeries)]
+        [Series(name: "Memory", color: Color(red: 0.82, green: 0.48, blue: 0.18), values: chartsUnavailable ? [] : memoryBytesSeries)]
     }
 
     private var ioSeries: [Series] {
         [
-            Series(name: "Read", color: .green, values: ioReadSeries),
-            Series(name: "Write", color: .red, values: ioWriteSeries),
+            Series(name: "Read", color: Color(red: 0.22, green: 0.62, blue: 0.42), values: chartsUnavailable ? [] : ioReadSeries),
+            Series(name: "Write", color: Color(red: 0.78, green: 0.32, blue: 0.32), values: chartsUnavailable ? [] : ioWriteSeries),
         ]
     }
 
@@ -193,19 +214,25 @@ private struct MetricChart: View {
     let title: String
     let unit: String
     let series: [Series]
+    var emptyMessage: String = "No samples yet"
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var hasValues: Bool {
+        series.contains { !$0.values.isEmpty }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(title)
-                    .font(.subheadline.bold())
+                    .font(.subheadline.weight(.semibold))
                 Spacer()
                 HStack(spacing: 12) {
                     ForEach(series, id: \.name) { s in
                         HStack(spacing: 4) {
                             Circle()
                                 .fill(s.color)
-                                .frame(width: 8, height: 8)
+                                .frame(width: 7, height: 7)
                             Text(s.name)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -219,20 +246,34 @@ private struct MetricChart: View {
                 ForEach(series.dropFirst(), id: \.name) { s in
                     Sparkline(values: s.values, color: s.color)
                 }
+                if !hasValues {
+                    Text(emptyMessage)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
             }
-            .frame(height: 90)
-            .surfaceBackground(cornerRadius: 8)
+            .frame(height: 108)
+            .background(MackerTheme.surfaceRaised(colorScheme), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(Color.primary.opacity(0.12))
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(MackerTheme.hairline(colorScheme))
             )
 
-            if let last = series.first?.values.last {
-                Text("\(title): \(format(last)) \(unit)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(footerText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
         }
+    }
+
+    private var footerText: String {
+        if let last = series.first?.values.last {
+            return "\(title): \(format(last)) \(unit)"
+        }
+        return "\(title): —"
     }
 
     private func format(_ value: Double) -> String {

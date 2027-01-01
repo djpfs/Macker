@@ -201,6 +201,7 @@ struct ComposeEditorView: View {
             Divider()
             editorArea
         }
+        .pageCanvas()
         .navigationTitle("Editor")
         .sheet(isPresented: $showTemplatePicker) {
             TemplatePicker(composeText: $composeText, dockerfileText: $dockerfileText)
@@ -252,7 +253,7 @@ struct ComposeEditorView: View {
             .buttonStyle(.borderedProminent)
             .help("Save the current file")
         }
-        .padding(12)
+        .listToolbarChrome()
     }
 
     // MARK: Editor area

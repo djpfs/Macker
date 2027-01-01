@@ -75,6 +75,7 @@ private struct AppThemeModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.colorScheme, appTheme.resolved(system: systemScheme))
+            .tint(MackerTheme.accent)
             .onChange(of: appTheme, initial: true) { _, theme in
                 theme.applyToWindows()
             }

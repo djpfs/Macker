@@ -35,6 +35,8 @@ struct SettingsView: View {
                 .tabItem { Label("Menu bar", systemImage: "menubar.rectangle") }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageCanvas()
+        .navigationTitle("Settings")
     }
 
     private var general: some View {
@@ -157,11 +159,7 @@ struct SettingsView: View {
                     Text("Status")
                     Spacer()
                     HStack(spacing: 6) {
-                        Circle()
-                            .fill(state.isDaemonRunning ? Color.green : Color.red)
-                            .frame(width: 8, height: 8)
-                        Text(state.isDaemonRunning ? "Running" : "Unreachable")
-                            .foregroundStyle(.secondary)
+                        RuntimeStatusPill(isRunning: state.isDaemonRunning)
                     }
                 }
                 if let errorMessage = state.errorMessage {

@@ -30,18 +30,20 @@ private struct ThemedBackground: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
-        let fill = colorScheme == .dark ? darkFill : Color.white
+        let fill = fillColor
         if cornerRadius > 0 {
-            content.background(fill, in: RoundedRectangle(cornerRadius: cornerRadius))
+            content.background(fill, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         } else {
             content.background(fill)
         }
     }
 
-    private var darkFill: Color {
+    private var fillColor: Color {
         switch role {
-        case .surface: Color(white: 0.16)
-        case .content: Color(white: 0.12)
+        case .surface: MackerTheme.surface(colorScheme)
+        case .content: colorScheme == .dark
+            ? Color(red: 0.11, green: 0.12, blue: 0.13)
+            : Color(red: 0.985, green: 0.987, blue: 0.990)
         }
     }
 }

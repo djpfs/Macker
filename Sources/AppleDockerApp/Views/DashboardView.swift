@@ -11,31 +11,32 @@ struct DashboardView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 22) {
                 header
                 resourceCards
                 DashboardChartsView()
+                    .padding(MackerTheme.cardPadding)
+                    .mackerCard()
                 recentContainers
             }
-            .padding(20)
+            .padding(MackerTheme.pagePadding)
         }
+        .pageCanvas()
         .navigationTitle("Dashboard")
     }
 
     private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Macker")
-                    .font(.largeTitle.bold())
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(state.isDaemonRunning ? Color.green : Color.red)
-                        .frame(width: 10, height: 10)
-                    Text(state.isDaemonRunning ? "Runtime running" : "Runtime unreachable")
-                        .foregroundStyle(.secondary)
-                }
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Overview")
+                    .font(.title.weight(.semibold))
+                Text("Local containers, images, and runtime health.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
+            RuntimeStatusPill(isRunning: state.isDaemonRunning)
+                .padding(.trailing, 4)
             if state.isRefreshing {
                 ProgressView()
                     .controlSize(.small)
@@ -44,40 +45,40 @@ struct DashboardView: View {
     }
 
     private var resourceCards: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 14) {
             ResourceCard(
                 title: "Containers",
                 value: "\(state.runningCount) / \(state.containers.count)",
                 subtitle: "running / total",
                 systemImage: "shippingbox",
-                color: .blue
+                color: MackerTheme.accent
             )
             ResourceCard(
                 title: "Images",
                 value: "\(state.images.count)",
                 subtitle: "stored locally",
                 systemImage: "photo.on.rectangle",
-                color: .purple
+                color: Color(red: 0.45, green: 0.38, blue: 0.78)
             )
             ResourceCard(
                 title: "Volumes",
                 value: "\(state.volumes.count)",
                 subtitle: "named volumes",
                 systemImage: "externaldrive",
-                color: .orange
+                color: Color(red: 0.82, green: 0.48, blue: 0.18)
             )
             ResourceCard(
                 title: "Networks",
                 value: "\(state.networks.count)",
                 subtitle: "networks",
                 systemImage: "network",
-                color: .teal
+                color: Color(red: 0.18, green: 0.55, blue: 0.62)
             )
         }
     }
 
     private var recentContainers: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Containers")
                 .font(.headline)
             if state.containers.isEmpty {
@@ -86,14 +87,19 @@ struct DashboardView: View {
                     title: "No containers",
                     message: "Run a container from the Containers tab, or use `docker run` from the CLI."
                 )
-                .frame(height: 200)
+                .frame(height: 220)
             } else {
                 Table(state.containers) {
                     TableColumn("Name") { container in
-                        Text(container.id)
+                        HStack(spacing: 8) {
+                            StatusDot(status: container.status)
+                            Text(container.id)
+                                .font(.body.weight(.medium))
+                        }
                     }
                     TableColumn("Image") { container in
                         Text(container.configuration.image.reference)
+                            .foregroundStyle(.secondary)
                     }
                     TableColumn("Status") { container in
                         StatusBadge(status: container.status)
@@ -102,6 +108,8 @@ struct DashboardView: View {
                 .frame(minHeight: 200)
             }
         }
+        .padding(MackerTheme.cardPadding)
+        .mackerCard()
     }
 }
 
@@ -114,25 +122,23 @@ struct ResourceCard: View {
     let color: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(color)
+                IconBadge(systemImage: systemImage, color: color, size: 30)
                 Spacer()
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
             Text(value)
-                .font(.title2.bold())
+                .font(.system(size: 26, weight: .semibold, design: .rounded))
+                .monospacedDigit()
             Text(subtitle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceBackground(cornerRadius: 12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.primary.opacity(0.12))
-        )
+        .mackerCard()
     }
 }

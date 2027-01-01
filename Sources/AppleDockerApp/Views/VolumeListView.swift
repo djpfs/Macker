@@ -19,7 +19,7 @@ struct VolumeListView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
             }
-            .padding(12)
+            .listToolbarChrome()
             Divider()
             if filtered.isEmpty {
                 EmptyStateView(
@@ -73,6 +73,7 @@ struct VolumeListView: View {
                 }
             }
         }
+        .pageCanvas()
         .navigationTitle("Volumes")
         .searchable(text: $searchText, prompt: "Search volumes")
         .sheet(item: $browsingVolume) { volume in

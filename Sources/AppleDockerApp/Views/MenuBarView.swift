@@ -48,20 +48,11 @@ struct MenuBarView: View {
     /// Title, runtime state and the actions menu, in one row.
     private var header: some View {
         HStack(spacing: 10) {
-            Image(systemName: "shippingbox.fill")
-                .font(.title3)
-                .foregroundStyle(Color.accentColor)
-            VStack(alignment: .leading, spacing: 1) {
+            IconBadge(systemImage: "shippingbox.fill", size: 30)
+            VStack(alignment: .leading, spacing: 4) {
                 Text("Macker")
                     .font(.headline)
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(state.isDaemonRunning ? Color.green : Color.red)
-                        .frame(width: 7, height: 7)
-                    Text(state.isDaemonRunning ? "Runtime running" : "Runtime unreachable")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                RuntimeStatusPill(isRunning: state.isDaemonRunning)
             }
             Spacer()
             if config.activeItems.contains(.actions) {
@@ -90,7 +81,7 @@ struct MenuBarView: View {
                         value: state.totalCPUPercent / 100,
                         title: "CPU",
                         detail: String(format: "%.1f%%", state.totalCPUPercent),
-                        color: .blue
+                        color: MackerTheme.accent
                     )
                 }
                 if config.activeItems.contains(.memoryRing) {
@@ -100,7 +91,7 @@ struct MenuBarView: View {
                             : 0,
                         title: "Memory",
                         detail: formatBytes(state.totalMemoryBytes),
-                        color: .orange
+                        color: Color(red: 0.82, green: 0.48, blue: 0.18)
                     )
                 }
             }

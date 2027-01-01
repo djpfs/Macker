@@ -48,6 +48,7 @@ struct ComposeView: View {
                 }
             }
         }
+        .pageCanvas()
         .navigationTitle("Compose")
         .dropDestination(for: URL.self) { urls, _ in
             handleDrop(urls)
@@ -94,7 +95,7 @@ struct ComposeView: View {
             }
             .buttonStyle(.bordered)
         }
-        .padding(12)
+        .listToolbarChrome()
     }
 
     /// A menu of recently used compose files for quick reopening.

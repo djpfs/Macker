@@ -42,6 +42,7 @@ struct ContainerDetailView: View {
                 InfoView(container: container)
             }
         }
+        .pageCanvas()
         .navigationTitle(container.id)
     }
 

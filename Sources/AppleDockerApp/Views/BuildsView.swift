@@ -41,6 +41,7 @@ struct BuildsView: View {
                 }
             }
         }
+        .pageCanvas()
         .navigationTitle("Builds")
         .sheet(isPresented: $showBuildSheet) {
             buildSheet
@@ -87,7 +88,7 @@ struct BuildsView: View {
                 .buttonStyle(.borderless)
             }
         }
-        .padding(12)
+        .listToolbarChrome()
     }
 
     private func buildRow(_ build: BuildRecord) -> some View {

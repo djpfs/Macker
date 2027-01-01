@@ -62,6 +62,7 @@ struct ImageListView: View {
                 }
             }
         }
+        .pageCanvas()
         .navigationTitle("Images")
         .searchable(text: $searchText, prompt: "Search images")
         .sheet(isPresented: $showPullSheet) {
@@ -108,7 +109,7 @@ struct ImageListView: View {
             }
             .buttonStyle(.borderedProminent)
         }
-        .padding(12)
+        .listToolbarChrome()
     }
 
     private var pullSheet: some View {

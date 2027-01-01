@@ -18,7 +18,7 @@ struct NetworkListView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
             }
-            .padding(12)
+            .listToolbarChrome()
             Divider()
             if filtered.isEmpty {
                 EmptyStateView(
@@ -58,6 +58,7 @@ struct NetworkListView: View {
                 }
             }
         }
+        .pageCanvas()
         .navigationTitle("Networks")
         .searchable(text: $searchText, prompt: "Search networks")
     }
